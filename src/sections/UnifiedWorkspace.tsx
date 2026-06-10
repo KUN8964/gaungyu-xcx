@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Icons, SkillIcon } from '../components/Icons';
 import type { Message, Task, Skill, Banner, PointPackage } from '../types';
 import PointsDetailPage from './subpages/PointsDetailPage';
+import ShareDetailPage from './subpages/ShareDetailPage';
+import DailyLotteryPage from './subpages/DailyLotteryPage';
 
 /* ──────────── Props ──────────── */
 interface Props {
@@ -23,6 +25,8 @@ interface Props {
   totalUsed: number;
   totalQuota: number;
   packages: PointPackage[];
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 /* ──────────── Icons ──────────── */
@@ -51,7 +55,7 @@ const iconSvg: Record<string, React.ReactNode> = {
 export default function UnifiedWorkspace({
   messages, isThinking, onSendMessage, quickFunctions, onQuickFunction, banner, onDismissBanner,
   tasks, skills, onCreateTask, onDeleteTask, onToggleTask,
-  totalPoints, totalUsed, totalQuota, packages,
+  totalPoints, totalUsed, totalQuota, packages, theme, onToggleTheme,
 }: Props) {
   const [activeTab, setActiveTab] = useState<'chat' | 'tasks' | 'points'>('chat');
   const [showAllFn, setShowAllFn] = useState(false);
@@ -67,6 +71,8 @@ export default function UnifiedWorkspace({
   const [redeemCode, setRedeemCode] = useState('');
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [showPointsDetail, setShowPointsDetail] = useState(false);
+  const [showShareDetail, setShowShareDetail] = useState(false);
+  const [showLottery, setShowLottery] = useState(false);
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -94,10 +100,20 @@ export default function UnifiedWorkspace({
       <div className="shrink-0 bg-white px-4 pt-3 pb-0">
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-base font-semibold text-gray-900">光宇云享</h1>
-          <button className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/>
-            </svg>
+          <button
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? '切换到亮色版本' : '切换到暗色版本'}
+            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors text-gray-600"
+          >
+            {theme === 'dark' ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6.7 6.7 0 0 0 8.9 8.9 8 8 0 1 1-8.9-8.9Z"/>
+              </svg>
+            )}
           </button>
         </div>
 
@@ -130,17 +146,23 @@ export default function UnifiedWorkspace({
           <div className="h-full flex flex-col">
             {banner && (
               <div className="shrink-0 px-4 pt-2">
-                <div className="rounded-2xl p-3 flex items-center gap-3 relative overflow-hidden" style={{ background: banner.bgColor }}>
-                  <span className="text-xl">{banner.icon}</span>
+                <button onClick={() => setShowLottery(true)} className="lottery-banner w-full rounded-2xl p-3 flex items-center gap-3 relative overflow-hidden text-left" style={{ background: banner.bgColor }}>
+                  <span className="lottery-banner-icon text-xl">{banner.icon}</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-800">{banner.title}</p>
-                    <p className="text-xs text-gray-600">{banner.subtitle}</p>
+                    <p className="lottery-banner-title text-sm font-semibold text-gray-800">{banner.title}</p>
+                    <p className="lottery-banner-subtitle text-xs text-gray-600">{banner.subtitle}</p>
                   </div>
-                  <button className="px-3 py-1.5 bg-blue-500 text-white text-xs font-medium rounded-full">{banner.buttonText}</button>
-                  <button onClick={onDismissBanner} className="absolute top-1.5 right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-black/10 hover:bg-black/20">
+                  <span className="lottery-banner-cta px-3 py-1.5 bg-blue-500 text-white text-xs font-medium rounded-full">{banner.buttonText}</span>
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(event) => { event.stopPropagation(); onDismissBanner(); }}
+                    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onDismissBanner(); } }}
+                    className="absolute top-1.5 right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-black/10 hover:bg-black/20"
+                  >
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                  </button>
-                </div>
+                  </span>
+                </button>
               </div>
             )}
             <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 no-scrollbar">
@@ -318,7 +340,7 @@ export default function UnifiedWorkspace({
 
             {/* Quick links */}
             <div className="px-4 pb-6">
-              <button className="w-full flex items-center gap-3 px-4 py-3.5 bg-white rounded-2xl shadow-sm border border-gray-100 hover:bg-gray-50 transition-colors text-left">
+              <button onClick={() => setShowShareDetail(true)} className="w-full flex items-center gap-3 px-4 py-3.5 bg-white rounded-2xl shadow-sm border border-gray-100 hover:bg-gray-50 transition-colors text-left">
                 <div className="w-8 h-8 rounded-full bg-orange-50 flex items-center justify-center">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
@@ -334,6 +356,12 @@ export default function UnifiedWorkspace({
 
       {/* ── Points Detail ── */}
       {showPointsDetail && <PointsDetailPage totalPoints={totalPoints} onClose={() => setShowPointsDetail(false)} />}
+
+      {/* ── Share Detail ── */}
+      {showShareDetail && <ShareDetailPage onClose={() => setShowShareDetail(false)} />}
+
+      {/* ── Daily Lottery ── */}
+      {showLottery && <DailyLotteryPage onClose={() => setShowLottery(false)} />}
 
       {/* ── Task Create Modal ── */}
       {(showCreateTask || editingTask) && (

@@ -65,6 +65,19 @@ function Sparkline() {
   );
 }
 
+function PhoneStatusBar() {
+  return (
+    <div className="gy-status h-11 flex items-center justify-between px-6 select-none z-50 shrink-0">
+      <span className="text-sm font-semibold text-gray-900">21:07</span>
+      <div className="flex items-center gap-1.5">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 8.5C1 8.5 2.5 10 4.5 10C6.5 10 8 8.5 8 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><path d="M8 8.5C8 8.5 9.5 10 11.5 10C13.5 10 15 8.5 15 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.42"/><path d="M4 5.5C4 5.5 5.5 7 7.5 7C9.5 7 11 5.5 11 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="7.5" cy="3" r="1" fill="currentColor"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M2 4C2 4 3.5 5.5 5.5 5.5C7.5 5.5 9 4 9 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><path d="M9 4C9 4 10.5 5.5 12.5 5.5C14.5 5.5 16 4 16 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.42"/><path d="M5.5 1.5C5.5 1.5 7 3 8.5 3C10 3 11.5 1.5 11.5 1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="8" cy="8.5" r="1" fill="currentColor"/></svg>
+        <div className="w-6 h-3 border border-current rounded-sm relative"><div className="absolute inset-0.5 bg-current rounded-sm w-4" /></div>
+      </div>
+    </div>
+  );
+}
+
 function DeviceDetailPage({
   device,
   onClose,
@@ -99,8 +112,9 @@ function DeviceDetailPage({
   };
 
   return (
-    <div className="fixed inset-0 z-[999] bg-gray-50 fade-in">
-      <div className="mx-auto h-[100dvh] w-full max-w-[430px] bg-gray-50 flex flex-col shadow-2xl">
+    <div className="phone-fixed-page fixed left-1/2 top-1/2 z-[999] h-[100dvh] w-full max-w-[430px] -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-gray-50 fade-in md:h-[850px] md:rounded-[40px]">
+      <div className="h-full w-full bg-gray-50 flex flex-col shadow-2xl">
+        <PhoneStatusBar />
         <div className="shrink-0 bg-white px-4 pt-3 pb-3 border-b border-gray-100">
         <div className="flex items-center justify-between">
           <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
@@ -256,8 +270,9 @@ function BalanceDetailPage({
   });
 
   return (
-    <div className="fixed inset-0 z-[999] bg-gray-50 fade-in">
-      <div className="mx-auto h-[100dvh] w-full max-w-[430px] bg-gray-50 flex flex-col shadow-2xl">
+    <div className="phone-fixed-page fixed left-1/2 top-1/2 z-[999] h-[100dvh] w-full max-w-[430px] -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-gray-50 fade-in md:h-[850px] md:rounded-[40px]">
+      <div className="h-full w-full bg-gray-50 flex flex-col shadow-2xl">
+        <PhoneStatusBar />
         <div className="shrink-0 bg-white px-4 pt-3 pb-3 border-b border-gray-100">
         <div className="flex items-center justify-between">
           <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
