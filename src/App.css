@@ -11,8 +11,8 @@
   --gy-text: #f7f9ff;
   --gy-text-soft: #c4cada;
   --gy-text-muted: #7d879b;
-  --gy-blue: #6ea3ff;
-  --gy-blue-hot: #8eb7ff;
+  --gy-blue: #f97316;
+  --gy-blue-hot: #fb923c;
   --gy-green: #4ade80;
   --gy-orange: #f7b955;
   --gy-radius-xl: 24px;
@@ -147,15 +147,15 @@ body {
 }
 
 .gy-tab.is-active {
-  color: #2563eb !important;
+  color: #f97316 !important;
 }
 
 .gy-phone.gy-dark .gy-tab.is-active {
   color: var(--gy-blue-hot) !important;
-  background: linear-gradient(180deg, rgba(93, 137, 255, 0.18), rgba(255,255,255,0.035));
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.18), rgba(255,255,255,0.035));
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.12),
-    0 0 28px rgba(80, 125, 255, 0.18);
+    0 0 28px rgba(249, 115, 22, 0.18);
 }
 
 .gy-tab:active {

@@ -26,7 +26,7 @@ interface Props {
   totalUsed: number;
   totalQuota: number;
   packages: PointPackage[];
-  theme: 'light' | 'dark';
+  theme: string;
   onToggleTheme: () => void;
 }
 

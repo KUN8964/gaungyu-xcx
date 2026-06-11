@@ -10,7 +10,7 @@ import SkillLibrary from './sections/SkillLibrary';
 /* ═══════════════════════════════════════════ */
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('chat');
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'dark' | 'gy-light'>('dark');
   const [messages, setMessages] = useState<Message[]>(mockMessages);
   const [tasks, setTasks] = useState<Task[]>(mockTasks);
   const [skills, setSkills] = useState<Skill[]>(mockSkills);
@@ -69,7 +69,7 @@ function App() {
               onToggleTask={(id) => setTasks(p => p.map(t => t.id === id ? { ...t, isActive: !t.isActive } : t))}
               totalPoints={totalPoints} totalUsed={totalUsed} totalQuota={totalQuota} packages={packages}
               theme={theme}
-              onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+              onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'gy-light' : 'dark')}
             />
           )}
           {activeTab === 'nodes' && <NodesPage />}
@@ -82,7 +82,7 @@ function App() {
               skillCount={skills.length}
               onOpenSkillLibrary={() => setShowSkillLibrary(true)}
               theme={theme}
-              onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+              onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'gy-light' : 'dark')}
             />
           )}
 
@@ -118,8 +118,8 @@ function App() {
   );
 }
 
-function TabIcon({ name, active, theme }: { name: string; active: boolean; theme: 'light' | 'dark' }) {
-  const color = active ? (theme === 'dark' ? '#7fb0ff' : '#2563eb') : (theme === 'dark' ? '#697386' : '#9ca3af');
+function TabIcon({ name, active, theme }: { name: string; active: boolean; theme: string }) {
+  const color = active ? (theme === 'dark' ? '#fb923c' : '#f97316') : (theme === 'dark' ? '#697386' : '#9ca3af');
   if (name === 'LayoutGrid') return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>

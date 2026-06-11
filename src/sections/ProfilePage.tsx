@@ -18,7 +18,7 @@ interface Props {
   activeTaskCount: number;
   skillCount: number;
   onOpenSkillLibrary: () => void;
-  theme: 'light' | 'dark';
+  theme: string;
   onToggleTheme: () => void;
 }
 
