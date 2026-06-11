@@ -1,21 +1,8 @@
 import { useState } from 'react';
-
-interface InviteRecord {
-  id: string;
-  name: string;
-  phone: string;
-  date: string;
-  status: 'activated' | 'pending';
-  reward: number;
-}
+import { mockInviteConfig, mockInviteRecords } from '../../data/mockData';
+import type { InviteConfig, InviteRecord } from '../../types';
 
 type ShareChannelKey = 'wechat' | 'moments' | 'poster' | 'copy';
-
-const inviteRecords: InviteRecord[] = [
-  { id: '1', name: '王先生', phone: '138****7621', date: '6/5 10:24', status: 'activated', reward: 200 },
-  { id: '2', name: '陈女士', phone: '159****0834', date: '6/3 16:08', status: 'activated', reward: 200 },
-  { id: '3', name: '刘先生', phone: '186****4519', date: '6/1 09:35', status: 'pending', reward: 0 },
-];
 
 const shareChannels = [
   { key: 'wechat' as const, label: '微信好友', color: '#10b981', bg: '#ecfdf5' },
@@ -25,8 +12,8 @@ const shareChannels = [
 ];
 
 const statusMap: Record<InviteRecord['status'], { label: string; color: string; bg: string }> = {
-  activated: { label: '已激活', color: '#10b981', bg: '#ecfdf5' },
-  pending: { label: '待激活', color: '#f59e0b', bg: '#fffbeb' },
+  registered: { label: '已注册', color: '#10b981', bg: '#ecfdf5' },
+  pending: { label: '待注册', color: '#f59e0b', bg: '#fffbeb' },
 };
 
 function ShareIcon({ color }: { color: string }) {
@@ -39,20 +26,19 @@ function ShareIcon({ color }: { color: string }) {
 
 function ShareChannelPage({
   channel,
-  inviteCode,
+  inviteConfig,
   onBack,
   onCopy,
 }: {
   channel: typeof shareChannels[number];
-  inviteCode: string;
+  inviteConfig: InviteConfig;
   onBack: () => void;
   onCopy: () => void;
 }) {
-  const shareLink = `https://gyyx.app/invite/${inviteCode}`;
   const isPoster = channel.key === 'poster';
   const isCopy = channel.key === 'copy';
   const introMap: Record<ShareChannelKey, string> = {
-    wechat: '发送给微信好友，好友通过邀请链接注册并激活后获得奖励。',
+    wechat: '发送给微信好友，好友通过邀请链接完成首次注册后获得奖励。',
     moments: '发布到朋友圈，让更多好友看到你的专属邀请入口。',
     poster: '保存带邀请码的分享海报，可转发到微信、朋友圈或线下展示。',
     copy: '复制专属邀请链接，粘贴到任意聊天工具或社群中。',
@@ -92,12 +78,12 @@ function ShareChannelPage({
                 <div className="p-5 text-white" style={{ background: 'linear-gradient(135deg, #f97316 0%, #f59e0b 100%)' }}>
                   <p className="text-xs text-orange-100 mb-12">光宇云享</p>
                   <h3 className="text-2xl font-bold leading-tight mb-3">邀请好友一起开启云享节点</h3>
-                  <p className="text-xs text-orange-100">注册激活后双方均可获得积分奖励</p>
+                  <p className="text-xs text-orange-100">首次注册后双方均可获得积分奖励</p>
                 </div>
                 <div className="bg-white p-4 flex items-center justify-between">
                   <div>
                     <p className="text-[10px] text-gray-400 mb-1">邀请码</p>
-                    <p className="text-xl font-bold tracking-[0.18em] text-gray-900">{inviteCode}</p>
+                    <p className="text-xl font-bold tracking-[0.18em] text-gray-900">{inviteConfig.inviteCode}</p>
                   </div>
                   <div className="w-16 h-16 rounded-xl bg-gray-900 grid grid-cols-3 gap-1 p-2">
                     {Array.from({ length: 9 }).map((_, index) => (
@@ -110,7 +96,7 @@ function ShareChannelPage({
               <div className="rounded-2xl bg-gray-50 border border-gray-100 p-4">
                 <p className="text-[10px] text-gray-400 mb-2">{isCopy ? '邀请链接' : '分享文案'}</p>
                 <p className="text-sm text-gray-800 leading-6">
-                  {isCopy ? shareLink : `我正在使用光宇云享管理云节点，输入邀请码 ${inviteCode} 注册激活即可领取积分奖励：${shareLink}`}
+                  {isCopy ? inviteConfig.shareLink : `我正在使用光宇云享管理云节点，输入邀请码 ${inviteConfig.inviteCode} 首次注册即可领取积分奖励：${inviteConfig.shareLink}`}
                 </p>
               </div>
             )}
@@ -121,7 +107,7 @@ function ShareChannelPage({
             <div className="space-y-2">
               {[
                 '系统会自动带上你的专属邀请码',
-                '好友完成注册并激活后计入邀请记录',
+                '好友完成首次注册后计入邀请记录',
                 '奖励积分会进入积分明细'
               ].map((item, index) => (
                 <div key={item} className="flex items-center gap-2">
@@ -144,10 +130,9 @@ function ShareChannelPage({
 export default function ShareDetailPage({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const [activeChannel, setActiveChannel] = useState<typeof shareChannels[number] | null>(null);
-  const inviteCode = 'GY2026';
-  const inviteCount = inviteRecords.length;
-  const activatedCount = inviteRecords.filter(r => r.status === 'activated').length;
-  const rewardTotal = inviteRecords.reduce((sum, record) => sum + record.reward, 0);
+  const inviteCount = mockInviteRecords.length;
+  const registeredCount = mockInviteRecords.filter(r => r.status === 'registered').length;
+  const rewardTotal = mockInviteRecords.reduce((sum, record) => sum + record.reward, 0);
 
   const handleCopy = () => {
     setCopied(true);
@@ -179,8 +164,8 @@ export default function ShareDetailPage({ onClose }: { onClose: () => void }) {
                 <p className="text-sm font-semibold">{inviteCount} 人</p>
               </div>
               <div className="rounded-2xl bg-white/14 px-3 py-2">
-                <p className="text-[10px] text-orange-100 mb-0.5">已激活</p>
-                <p className="text-sm font-semibold">{activatedCount} 人</p>
+                <p className="text-[10px] text-orange-100 mb-0.5">已注册</p>
+                <p className="text-sm font-semibold">{registeredCount} 人</p>
               </div>
             </div>
           </div>
@@ -190,13 +175,13 @@ export default function ShareDetailPage({ onClose }: { onClose: () => void }) {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="text-sm font-bold text-gray-900">专属邀请码</h2>
-              <p className="text-[10px] text-gray-400 mt-0.5">好友注册并完成激活后发放奖励</p>
+              <p className="text-[10px] text-gray-400 mt-0.5">{mockInviteConfig.activationRule}</p>
             </div>
             {copied && <span className="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">已复制</span>}
           </div>
           <div className="flex items-center gap-2">
             <div className="flex-1 h-12 rounded-2xl bg-gray-50 border border-dashed border-orange-200 flex items-center justify-center text-xl font-bold tracking-[0.18em] text-gray-900">
-              {inviteCode}
+              {mockInviteConfig.inviteCode}
             </div>
             <button onClick={handleCopy} className="w-20 h-12 rounded-2xl bg-orange-500 text-white text-sm font-medium hover:bg-orange-600 transition-colors">
               复制
@@ -221,12 +206,12 @@ export default function ShareDetailPage({ onClose }: { onClose: () => void }) {
         <div className="bg-white rounded-[20px] shadow-sm border border-gray-100 mb-3 overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-50 flex items-center justify-between">
             <h2 className="text-sm font-bold text-gray-900">邀请记录</h2>
-            <span className="text-[10px] text-gray-400">{inviteRecords.length} 条</span>
+            <span className="text-[10px] text-gray-400">{mockInviteRecords.length} 条</span>
           </div>
-          {inviteRecords.map((record, index) => {
+          {mockInviteRecords.map((record, index) => {
             const status = statusMap[record.status];
             return (
-              <div key={record.id} className={`px-4 py-3 flex items-center justify-between gap-3 ${index < inviteRecords.length - 1 ? 'border-b border-gray-50' : ''}`}>
+              <div key={record.id} className={`px-4 py-3 flex items-center justify-between gap-3 ${index < mockInviteRecords.length - 1 ? 'border-b border-gray-50' : ''}`}>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <p className="text-sm font-medium text-gray-800">{record.name}</p>
@@ -245,7 +230,7 @@ export default function ShareDetailPage({ onClose }: { onClose: () => void }) {
         <div className="bg-white rounded-[20px] p-4 shadow-sm border border-gray-100">
           <h2 className="text-sm font-bold text-gray-900 mb-3">奖励规则</h2>
           <div className="space-y-2">
-            {['好友通过邀请码完成注册', '好友绑定设备或完成首次任务后视为激活', '每位有效好友奖励 200 积分'].map((rule, index) => (
+            {['好友通过邀请码完成首次注册', mockInviteConfig.activationRule, `每位有效好友奖励 ${mockInviteConfig.rewardPoints} 积分`].map((rule, index) => (
               <div key={rule} className="flex items-start gap-2">
                 <span className="mt-0.5 w-5 h-5 rounded-full bg-orange-50 text-orange-500 text-[10px] font-bold flex items-center justify-center shrink-0">{index + 1}</span>
                 <p className="text-xs text-gray-500 leading-5">{rule}</p>
@@ -258,7 +243,7 @@ export default function ShareDetailPage({ onClose }: { onClose: () => void }) {
       {activeChannel && (
         <ShareChannelPage
           channel={activeChannel}
-          inviteCode={inviteCode}
+          inviteConfig={mockInviteConfig}
           onBack={() => setActiveChannel(null)}
           onCopy={handleCopy}
         />

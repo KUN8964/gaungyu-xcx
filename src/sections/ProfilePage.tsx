@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icons } from '../components/Icons';
+import type { AppConfig, CurrentUser, InviteConfig } from '../types';
 import SystemNotifications from './SystemNotifications';
 import MemoryBankPage from './MemoryBankPage';
 import RealNamePage from './subpages/RealNamePage';
@@ -11,16 +12,27 @@ import HelpCenterPage from './subpages/HelpCenterPage';
 import DeleteAccountPage from './subpages/DeleteAccountPage';
 
 interface Props {
-  userName: string;
-  phone: string;
+  user: CurrentUser;
+  appConfig: AppConfig;
+  inviteConfig: InviteConfig;
+  activeTaskCount: number;
   skillCount: number;
   onOpenSkillLibrary: () => void;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
-export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLibrary }: Props) {
+const realNameStatusMap: Record<CurrentUser['realNameStatus'], string> = {
+  unverified: '未认证',
+  pending: '审核中',
+  verified: '已认证',
+  failed: '认证失败',
+};
+
+export default function ProfilePage({ user, appConfig, inviteConfig, activeTaskCount, skillCount, onOpenSkillLibrary, theme, onToggleTheme }: Props) {
   const [showInvite, setShowInvite] = useState(false);
   const [showLogout, setShowLogout] = useState(false);
-  const [name, setName] = useState(userName);
+  const [name, setName] = useState(user.nickname);
   const [editingName, setEditingName] = useState(false);
   const [notifSettings, setNotifSettings] = useState({ push: true, email: false, sms: true });
   const [showSystemNotifs, setShowSystemNotifs] = useState(false);
@@ -31,19 +43,24 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
   const [showUserAgreement, setShowUserAgreement] = useState(false);
   const [showHelpCenter, setShowHelpCenter] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const hasUnreadNotifications = user.unreadNotificationCount > 0;
+
+  useEffect(() => {
+    setName(user.nickname);
+  }, [user.nickname]);
 
   const menuGroups: { items: { icon: ReactNode; label: string; desc?: string; arrow?: boolean; action?: () => void }[] }[] = [
     {
       items: [
-        { icon: Icons.Shield(), label: '实名认证', desc: '未认证', arrow: true, action: () => setShowRealName(true) },
-        { icon: Icons.Phone(), label: '修改手机号', desc: phone, arrow: true, action: () => setShowChangePhone(true) },
+        { icon: Icons.Shield(), label: '实名认证', desc: realNameStatusMap[user.realNameStatus], arrow: true, action: () => setShowRealName(true) },
+        { icon: Icons.Phone(), label: '修改手机号', desc: user.maskedPhone, arrow: true, action: () => setShowChangePhone(true) },
         { icon: Icons.Headphones(), label: '联系客服', arrow: true, action: () => setShowContactService(true) },
       ],
     },
     {
       items: [
         { icon: Icons.Skill(), label: '技能库', desc: `${skillCount} 个技能`, arrow: true, action: onOpenSkillLibrary },
-        { icon: Icons.Timer(), label: '定时任务', desc: '2 个运行中', arrow: true },
+        { icon: Icons.Timer(), label: '定时任务', desc: `${activeTaskCount} 个运行中`, arrow: true },
         { icon: Icons.Memory(), label: '记忆库', arrow: true, action: () => setShowMemoryBank(true) },
       ],
     },
@@ -70,13 +87,22 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
-            {/* Unread badge */}
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white" />
+            {hasUnreadNotifications && <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white" />}
           </button>
-          <button className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/>
-            </svg>
+          <button
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? '切换到亮色版本' : '切换到暗色版本'}
+            className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+          >
+            {theme === 'dark' ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6.7 6.7 0 0 0 8.9 8.9 8 8 0 1 1-8.9-8.9Z"/>
+              </svg>
+            )}
           </button>
         </div>
       </div>
@@ -85,9 +111,13 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
       <div className="mx-4 mt-3 mb-4">
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-3">
           <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center overflow-hidden">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-            </svg>
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.nickname} className="h-full w-full object-cover" />
+            ) : (
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            )}
           </div>
           <div className="flex-1 min-w-0">
             {editingName ? (
@@ -103,7 +133,8 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
                 </button>
               </div>
             )}
-            <p className="text-xs text-gray-400 mt-0.5">ID: {phone}</p>
+            <p className="text-xs text-gray-400 mt-0.5">ID: {user.id}</p>
+            <p className="text-[10px] text-gray-300 mt-0.5">手机号: {user.maskedPhone}</p>
           </div>
         </div>
       </div>
@@ -139,7 +170,7 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
           </div>
           <div className="flex-1">
             <p className="text-sm font-semibold">邀请好友</p>
-            <p className="text-xs text-blue-100">邀请并各赚取 500 积分</p>
+            <p className="text-xs text-blue-100">邀请并各赚取 {inviteConfig.rewardPoints} 积分</p>
           </div>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
@@ -167,7 +198,7 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
 
       {/* Version */}
       <div className="text-center pb-4">
-        <p className="text-[10px] text-gray-300">光宇云享 v2.2.0</p>
+        <p className="text-[10px] text-gray-300">{appConfig.appName} v{appConfig.version}</p>
       </div>
 
       {/* ── Overlays ── */}
@@ -182,7 +213,7 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
       {showRealName && <RealNamePage onClose={() => setShowRealName(false)} />}
 
       {/* Change Phone */}
-      {showChangePhone && <ChangePhonePage currentPhone={phone} onClose={() => setShowChangePhone(false)} />}
+      {showChangePhone && <ChangePhonePage currentPhone={user.maskedPhone} onClose={() => setShowChangePhone(false)} />}
 
       {/* Contact Service */}
       {showContactService && <ContactServicePage onClose={() => setShowContactService(false)} />}
@@ -209,11 +240,11 @@ export default function ProfilePage({ userName, phone, skillCount, onOpenSkillLi
                 </svg>
               </div>
               <h3 className="text-lg font-semibold text-gray-800 mb-1">邀请好友赚积分</h3>
-              <p className="text-sm text-gray-500 text-center mb-6">每邀请一位好友注册，你和好友各获得 500 积分</p>
+              <p className="text-sm text-gray-500 text-center mb-6">每邀请一位好友注册，你和好友各获得 {inviteConfig.rewardPoints} 积分</p>
               <div className="w-full bg-gray-50 rounded-xl p-4 mb-4 flex items-center justify-between">
                 <span className="text-xs text-gray-500">邀请码</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-mono font-semibold text-gray-800">WB2026FX</span>
+                  <span className="text-sm font-mono font-semibold text-gray-800">{inviteConfig.inviteCode}</span>
                   <button className="px-2 py-1 bg-blue-600 text-white text-xs rounded-md">复制</button>
                 </div>
               </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import './App.css';
 import type { Tab, Message, Task, PointPackage, Banner, Skill } from './types';
-import { mockBanner, mockMessages, mockPackages, mockSkills, mockTasks, quickFunctions } from './data/mockData';
+import { appConfig, mockBanner, mockCurrentUser, mockInviteConfig, mockMessages, mockPackages, mockSkills, mockTasks, quickFunctions } from './data/mockData';
 import UnifiedWorkspace from './sections/UnifiedWorkspace';
 import NodesPage from './sections/NodesPage';
 import ProfilePage from './sections/ProfilePage';
@@ -48,7 +48,7 @@ function App() {
       <div className={`gy-phone ${isDark ? 'gy-dark' : 'gy-light'} w-full max-w-[430px] h-[100dvh] md:h-[850px] md:rounded-[40px] overflow-hidden flex flex-col relative`}>
         {/* Status bar */}
         <div className="gy-status h-11 flex items-center justify-between px-6 select-none z-50 shrink-0">
-          <span className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>21:07</span>
+          <span className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{appConfig.statusBarTime}</span>
           <div className="flex items-center gap-1.5">
             <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 8.5C1 8.5 2.5 10 4.5 10C6.5 10 8 8.5 8 8.5" stroke={statusColor} strokeWidth="1.5" strokeLinecap="round"/><path d="M8 8.5C8 8.5 9.5 10 11.5 10C13.5 10 15 8.5 15 8.5" stroke={statusColor} strokeWidth="1.5" strokeLinecap="round" opacity="0.42"/><path d="M4 5.5C4 5.5 5.5 7 7.5 7C9.5 7 11 5.5 11 5.5" stroke={statusColor} strokeWidth="1.5" strokeLinecap="round"/><circle cx="7.5" cy="3" r="1" fill={statusColor}/></svg>
             <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M2 4C2 4 3.5 5.5 5.5 5.5C7.5 5.5 9 4 9 4" stroke={statusColor} strokeWidth="1.5" strokeLinecap="round"/><path d="M9 4C9 4 10.5 5.5 12.5 5.5C14.5 5.5 16 4 16 4" stroke={statusColor} strokeWidth="1.5" strokeLinecap="round" opacity="0.42"/><path d="M5.5 1.5C5.5 1.5 7 3 8.5 3C10 3 11.5 1.5 11.5 1.5" stroke={statusColor} strokeWidth="1.5" strokeLinecap="round"/><circle cx="8" cy="8.5" r="1" fill={statusColor}/></svg>
@@ -74,7 +74,16 @@ function App() {
           )}
           {activeTab === 'nodes' && <NodesPage />}
           {activeTab === 'profile' && (
-            <ProfilePage userName="越峰" phone="137****2121" skillCount={skills.length} onOpenSkillLibrary={() => setShowSkillLibrary(true)} />
+            <ProfilePage
+              user={mockCurrentUser}
+              appConfig={appConfig}
+              inviteConfig={mockInviteConfig}
+              activeTaskCount={tasks.filter(task => task.isActive).length}
+              skillCount={skills.length}
+              onOpenSkillLibrary={() => setShowSkillLibrary(true)}
+              theme={theme}
+              onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+            />
           )}
 
           {/* Skill Library overlay */}

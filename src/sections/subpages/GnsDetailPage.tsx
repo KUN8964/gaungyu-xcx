@@ -22,7 +22,7 @@ const mockRecords: GnsRecord[] = [
 ];
 
 const typeConfig: Record<string, { label: string; color: string; bg: string; sign: string }> = {
-  earn:   { label: '收益', color: '#10b981', bg: '#ecfdf5', sign: '+' },
+  earn:   { label: '收入', color: '#10b981', bg: '#ecfdf5', sign: '+' },
   spend:  { label: '支出', color: '#ef4444', bg: '#fef2f2', sign: '' },
   stake:  { label: '质押', color: '#f59e0b', bg: '#fffbeb', sign: '' },
   reward: { label: '奖励', color: '#3b82f6', bg: '#eff6ff', sign: '+' },
@@ -67,7 +67,7 @@ export default function GnsDetailPage({ balance, onClose }: { balance: number; o
         {/* Stats Grid */}
         <div className="mx-4 mb-5 grid grid-cols-3 gap-2.5">
           {[
-            { label: '累计收益', value: `+${totalEarned}`, color: '#10b981' },
+            { label: '累计收入', value: `+${totalEarned}`, color: '#10b981' },
             { label: '累计支出', value: `-${totalSpent}`, color: '#ef4444' },
             { label: '质押锁定', value: `${staked}`, color: '#f59e0b' },
           ].map(s => (
@@ -86,7 +86,7 @@ export default function GnsDetailPage({ balance, onClose }: { balance: number; o
 
         {/* Filter Tabs */}
         <div className="px-4 mb-3 flex gap-2">
-          {[{k:'all',l:'全部'},{k:'earn',l:'收益'},{k:'spend',l:'支出'},{k:'stake',l:'质押'},{k:'reward',l:'奖励'}].map(t => (
+          {[{k:'all',l:'全部'},{k:'earn',l:'收入'},{k:'spend',l:'支出'},{k:'stake',l:'质押'},{k:'reward',l:'奖励'}].map(t => (
             <button key={t.k} onClick={() => setFilter(t.k as typeof filter)}
               className={`px-3 py-1.5 rounded-full text-[11px] font-medium transition-all ${filter === t.k ? 'bg-amber-500 text-white' : 'bg-gray-100 text-gray-500'}`}>
               {t.l}

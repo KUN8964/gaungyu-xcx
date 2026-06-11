@@ -1,39 +1,8 @@
 import { useState } from 'react';
 import GnsDetailPage from './subpages/GnsDetailPage';
+import { appConfig, mockDevices, mockEarnings, mockNetworkStats, mockWalletSnapshot, mockWithdrawals } from '../data/mockData';
+import type { Device, EarningRecord, WithdrawRecord } from '../types';
 
-/* ─── Types ─── */
-interface EarningRecord { id: string; type: 'storage' | 'bandwidth' | 'compute'; amount: number; date: string; status: 'completed' | 'pending'; }
-interface WithdrawRecord { id: string; amount: number; date: string; status: 'completed' | 'processing' | 'failed'; method: string; }
-interface Device {
-  id: string;
-  serial: string;
-  buyer: string;
-  maintainer: string;
-  maintainerContact: string;
-  address: string;
-  totalSpace: string;
-  freeSpace: string;
-  onlineDays: number;
-  status: 'online' | 'offline' | 'maintenance';
-  model: string;
-  firmware: string;
-  lastSeen: string;
-}
-
-/* ─── Mock Data ─── */
-const mockEarnings: EarningRecord[] = [
-  { id: '1', type: 'storage', amount: 820.40, date: '6/5', status: 'completed' },
-  { id: '2', type: 'bandwidth', amount: 456.80, date: '6/4', status: 'completed' },
-  { id: '3', type: 'compute', amount: 312.50, date: '6/3', status: 'completed' },
-  { id: '4', type: 'storage', amount: 286.60, date: '6/2', status: 'completed' },
-  { id: '5', type: 'bandwidth', amount: 174.30, date: '6/1', status: 'pending' },
-];
-const mockWithdrawals: WithdrawRecord[] = [
-  { id: '1', amount: 200.00, date: '6/5 14:30', status: 'completed', method: '银行卡' },
-  { id: '2', amount: 150.00, date: '6/2 09:15', status: 'completed', method: '银行卡' },
-  { id: '3', amount: 100.00, date: '5/28 18:20', status: 'completed', method: '支付宝' },
-  { id: '4', amount: 50.00, date: '5/20 11:00', status: 'processing', method: '银行卡' },
-];
 const earnTypeMap: Record<string, { label: string; color: string; bg: string }> = {
   storage: { label: '存储', color: '#3b82f6', bg: '#eff6ff' },
   bandwidth: { label: '带宽', color: '#10b981', bg: '#ecfdf5' },
@@ -41,19 +10,21 @@ const earnTypeMap: Record<string, { label: string; color: string; bg: string }> 
 };
 const withdrawStatusMap: Record<string, { label: string; color: string; bg: string }> = {
   completed: { label: '已完成', color: '#10b981', bg: '#d1fae5' },
-  processing: { label: '处理中', color: '#f59e0b', bg: '#fef3c7' },
+  processing: { label: '审核中', color: '#f59e0b', bg: '#fef3c7' },
   failed: { label: '失败', color: '#ef4444', bg: '#fee2e2' },
+};
+const maskAlipayAccount = (account: string) => {
+  if (account.includes('@')) {
+    const [name, domain] = account.split('@');
+    return `${name.slice(0, 2)}***@${domain}`;
+  }
+  return account.replace(/^(\d{3})\d{4}(\d+)/, '$1****$2');
 };
 const deviceStatusMap: Record<Device['status'], { label: string; dot: string; text: string; bg: string }> = {
   online: { label: '在线', dot: 'bg-emerald-400', text: 'text-emerald-600', bg: 'bg-emerald-50' },
   offline: { label: '离线', dot: 'bg-gray-300', text: 'text-gray-400', bg: 'bg-gray-50' },
   maintenance: { label: '维护中', dot: 'bg-amber-400', text: 'text-amber-600', bg: 'bg-amber-50' },
 };
-const mockDevices: Device[] = [
-  { id: '1', serial: '2026042323049455ba', buyer: '17826806417', maintainer: '', maintainerContact: '', address: '', totalSpace: '10.9 TB', freeSpace: '10.7 TB', onlineDays: 6, status: 'online', model: 'HALOME H1', firmware: 'v2.2.0', lastSeen: '刚刚' },
-  { id: '2', serial: '2026051231049445ab', buyer: '13912345678', maintainer: '张工', maintainerContact: '138****9088', address: '深圳市南山区科技园', totalSpace: '8.0 TB', freeSpace: '7.0 TB', onlineDays: 32, status: 'online', model: 'HALOME H1 Pro', firmware: 'v2.1.8', lastSeen: '3 分钟前' },
-  { id: '3', serial: '2026031530540435cc', buyer: '18687654321', maintainer: '', maintainerContact: '', address: '', totalSpace: '4.0 TB', freeSpace: '0 TB', onlineDays: 0, status: 'offline', model: 'HALOME Lite', firmware: 'v2.0.4', lastSeen: '2 小时前' },
-];
 
 /* ─── Sparkline SVG ─── */
 function Sparkline() {
@@ -68,7 +39,7 @@ function Sparkline() {
 function PhoneStatusBar() {
   return (
     <div className="gy-status h-11 flex items-center justify-between px-6 select-none z-50 shrink-0">
-      <span className="text-sm font-semibold text-gray-900">21:07</span>
+      <span className="text-sm font-semibold text-gray-900">{appConfig.statusBarTime}</span>
       <div className="flex items-center gap-1.5">
         <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 8.5C1 8.5 2.5 10 4.5 10C6.5 10 8 8.5 8 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><path d="M8 8.5C8 8.5 9.5 10 11.5 10C13.5 10 15 8.5 15 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.42"/><path d="M4 5.5C4 5.5 5.5 7 7.5 7C9.5 7 11 5.5 11 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="7.5" cy="3" r="1" fill="currentColor"/></svg>
         <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M2 4C2 4 3.5 5.5 5.5 5.5C7.5 5.5 9 4 9 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><path d="M9 4C9 4 10.5 5.5 12.5 5.5C14.5 5.5 16 4 16 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.42"/><path d="M5.5 1.5C5.5 1.5 7 3 8.5 3C10 3 11.5 1.5 11.5 1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="8" cy="8.5" r="1" fill="currentColor"/></svg>
@@ -246,7 +217,7 @@ function BalanceDetailPage({
   const flows = [
     ...earnings.map((item) => ({
       id: `earning-${item.id}`,
-      title: `${earnTypeMap[item.type].label}收益`,
+      title: `${earnTypeMap[item.type].label}收入`,
       amount: item.amount,
       date: item.date,
       desc: item.status === 'completed' ? '已到账' : '处理中',
@@ -292,12 +263,12 @@ function BalanceDetailPage({
               <span className="text-sm text-blue-100">¥</span>
               <span className="text-4xl font-bold tracking-tight">{balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
             </div>
-            <p className="text-[11px] text-blue-100">+3% vs. 上周</p>
+            <p className="text-[11px] text-blue-100">{mockWalletSnapshot.weeklyGrowthLabel}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2 mb-3">
-          <Metric label="累计收益" value={`¥${totalEarned.toFixed(2)}`} />
+          <Metric label="累计收入" value={`¥${totalEarned.toFixed(2)}`} />
           <Metric label="累计提现" value={`¥${totalWithdrawn.toFixed(2)}`} />
           <Metric label="可提现" value={`¥${balance.toFixed(2)}`} />
         </div>
@@ -305,7 +276,7 @@ function BalanceDetailPage({
         <div className="bg-white rounded-[20px] p-4 shadow-sm border border-gray-100 mb-3">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-gray-900">快捷操作</h3>
-            <span className="text-[10px] text-gray-400">预计 T+1 到账</span>
+            <span className="text-[10px] text-gray-400">{mockWalletSnapshot.settlementHint}</span>
           </div>
           <div className="flex gap-3">
             <button onClick={onWithdraw} className="flex-1 h-11 rounded-full bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors">立即提现</button>
@@ -393,8 +364,8 @@ export default function NodesPage() {
   const [devices, setDevices] = useState<Device[]>(mockDevices);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
-  const [balance, setBalance] = useState(1245.60);
-  const [gnsBalance] = useState(0);
+  const [balance, setBalance] = useState(mockWalletSnapshot.balance);
+  const [gnsBalance] = useState(mockWalletSnapshot.gnsBalance);
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [showDetail, setShowDetail] = useState(false);
@@ -421,21 +392,21 @@ export default function NodesPage() {
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-base font-bold text-gray-900">资产概览</h2>
-            <p className="text-[10px] text-gray-400 mt-0.5">节点收益与账户资产</p>
+            <p className="text-[10px] text-gray-400 mt-0.5">节点收入与账户资产</p>
           </div>
           <button onClick={() => setShowBalanceDetail(true)} className="text-[11px] text-blue-600 font-medium">查看余额</button>
         </div>
         <div className="rounded-[20px] p-5 text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #2563eb 0%, #3b82f6 60%, #60a5fa 100%)' }}>
           <div className="relative z-10">
-            <p className="text-xs text-blue-100 mb-3">累计收益</p>
+            <p className="text-xs text-blue-100 mb-3">累计收入</p>
             <div className="flex items-baseline gap-2 mb-3">
               <span className="text-[11px] text-blue-200">¥</span>
               <span className="text-3xl font-bold">{totalEarned.toFixed(2)}</span>
             </div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1.5">
-              <span className="text-[10px] text-blue-100">昨日收益</span>
-              <span className="text-xs font-semibold">¥12.80</span>
-              <span className="text-[10px] text-emerald-100">+3%</span>
+              <span className="text-[10px] text-blue-100">昨日收入</span>
+              <span className="text-xs font-semibold">¥{mockWalletSnapshot.yesterdayIncome.toFixed(2)}</span>
+              <span className="text-[10px] text-emerald-100">{mockWalletSnapshot.weeklyGrowthLabel.split(' ')[0]}</span>
             </div>
           </div>
         </div>
@@ -444,27 +415,27 @@ export default function NodesPage() {
       {/* ═══════════ Balance & GNS Grid ═══════════ */}
       <div className="mx-4 mb-3 grid grid-cols-2 gap-3">
         {/* Balance */}
-        <button onClick={() => setShowBalanceDetail(true)} className="text-left rounded-[20px] p-4 shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 active:scale-[0.99] transition-all relative">
-          <div className="flex items-center gap-1.5 mb-2">
+        <button onClick={() => setShowBalanceDetail(true)} className="min-h-[124px] grid grid-rows-[24px_32px_16px] gap-y-2 text-left rounded-[20px] p-4 shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 active:scale-[0.99] transition-all relative">
+          <div className="flex h-6 items-center gap-1.5">
             <div className="w-6 h-6 rounded-full bg-blue-50 flex items-center justify-center">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
             </div>
             <span className="text-[10px] text-gray-500">我的余额</span>
           </div>
-          <p className="text-xl font-bold text-gray-900">{balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
-          <p className="text-[9px] text-emerald-500 mt-0.5">+3% vs. 上周</p>
+          <p className="self-center text-xl font-bold leading-8 text-gray-900">{balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+          <p className="text-[9px] leading-4 text-emerald-500">{mockWalletSnapshot.weeklyGrowthLabel}</p>
           <svg className="absolute right-3 top-4" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
 
         {/* GNS + Bar Chart */}
-        <button onClick={() => setShowGns(true)} className="text-left rounded-[20px] p-4 shadow-sm border border-gray-100 flex flex-col justify-between relative overflow-hidden hover:shadow-md hover:border-blue-100 active:scale-[0.99] transition-all">
-          <div className="flex items-center gap-1.5 mb-1">
+        <button onClick={() => setShowGns(true)} className="min-h-[124px] grid grid-rows-[24px_32px_16px] gap-y-2 text-left rounded-[20px] p-4 shadow-sm border border-gray-100 relative overflow-hidden hover:shadow-md hover:border-blue-100 active:scale-[0.99] transition-all">
+          <div className="flex h-6 items-center gap-1.5">
             <div className="w-6 h-6 rounded-full bg-amber-50 flex items-center justify-center">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             </div>
             <span className="text-[10px] text-gray-500">我的 GNS</span>
           </div>
-          <p className="text-xl font-bold text-gray-900">{gnsBalance}</p>
+          <p className="self-center pr-16 text-xl font-bold leading-8 text-gray-900">{gnsBalance}</p>
           <div className="absolute right-3 bottom-3"><MiniBarChart /></div>
           <svg className="absolute right-3 top-4" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
@@ -478,7 +449,7 @@ export default function NodesPage() {
         </button>
         <button onClick={() => setShowDetail(true)} className="h-11 px-5 rounded-full border border-gray-200 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-1.5">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
-          收益明细
+          收入明细
         </button>
       </div>
 
@@ -541,12 +512,7 @@ export default function NodesPage() {
           <span className="text-[10px] text-gray-400">平台实时数据</span>
         </div>
         <div className="grid grid-cols-4 gap-1 py-3 border-y border-gray-50">
-          {[
-            { label: '全网节点', value: '249' },
-            { label: '存储', value: '2,949TB' },
-            { label: '算力', value: '1,494' },
-            { label: '文件', value: '2.4万' },
-          ].map(s => (
+          {mockNetworkStats.map(s => (
             <div key={s.label} className="text-center">
               <p className="text-base font-bold text-gray-900">{s.value}</p>
               <p className="text-[9px] text-gray-400 mt-0.5">{s.label}</p>
@@ -558,7 +524,7 @@ export default function NodesPage() {
       {/* ═══════════ Recent Earnings ═══════════ */}
       <div className="px-4 pb-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-bold text-gray-900">最近收益</h2>
+          <h2 className="text-base font-bold text-gray-900">最近收入</h2>
           <button onClick={() => setShowDetail(true)} className="text-[11px] text-blue-600">查看全部</button>
         </div>
         <div className="space-y-2.5">
@@ -571,7 +537,7 @@ export default function NodesPage() {
                     <span className="text-xs font-bold" style={{ color: t.color }}>¥</span>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-800">{t.label}收益</p>
+                    <p className="text-sm font-medium text-gray-800">{t.label}收入</p>
                     <p className="text-[10px] text-gray-400">{e.date}</p>
                   </div>
                 </div>
@@ -694,7 +660,13 @@ export default function NodesPage() {
                     <span className="text-sm font-semibold text-gray-800">-¥{w.amount.toFixed(2)}</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium" style={{ color: st.color, backgroundColor: st.bg }}>{st.label}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-gray-400"><span>{w.method}</span><span>{w.date}</span></div>
+                  <div className="flex items-end justify-between gap-3 text-[11px] text-gray-400">
+                    <div className="min-w-0">
+                      <p className="truncate">{w.method} · {w.accountName}</p>
+                      <p className="mt-0.5 truncate">{maskAlipayAccount(w.accountNo)}</p>
+                    </div>
+                    <span className="shrink-0">{w.date}</span>
+                  </div>
                 </div>
               ); })}
             </div>
@@ -709,7 +681,7 @@ export default function NodesPage() {
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowDetail(false)} />
           <div className="relative w-full bg-white rounded-t-3xl p-5 sheet-slide-up max-h-[80%] overflow-y-auto">
             <div className="flex justify-center mb-4"><div className="w-10 h-1 bg-gray-300 rounded-full" /></div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">收益明细</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">收入明细</h3>
             <div className="space-y-3">
               {mockEarnings.map(e => { const t = earnTypeMap[e.type]; return (
                 <div key={e.id} className="flex items-center justify-between py-2 border-b border-gray-50">

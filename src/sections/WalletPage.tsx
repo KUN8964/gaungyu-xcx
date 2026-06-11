@@ -1,51 +1,28 @@
 import { useState } from 'react';
-
-interface EarningRecord {
-  id: string;
-  type: 'storage' | 'bandwidth' | 'compute';
-  amount: number;
-  date: string;
-  status: 'completed' | 'pending';
-}
-
-interface WithdrawRecord {
-  id: string;
-  amount: number;
-  date: string;
-  status: 'completed' | 'processing' | 'failed';
-  method: string;
-}
-
-const mockEarnings: EarningRecord[] = [
-  { id: '1', type: 'storage', amount: 45.20, date: '6/5', status: 'completed' },
-  { id: '2', type: 'bandwidth', amount: 28.50, date: '6/4', status: 'completed' },
-  { id: '3', type: 'compute', amount: 12.80, date: '6/3', status: 'completed' },
-  { id: '4', type: 'storage', amount: 38.60, date: '6/2', status: 'completed' },
-  { id: '5', type: 'bandwidth', amount: 22.30, date: '6/1', status: 'pending' },
-];
-
-const mockWithdrawals: WithdrawRecord[] = [
-  { id: '1', amount: 200.00, date: '6/5 14:30', status: 'completed', method: '银行卡' },
-  { id: '2', amount: 150.00, date: '6/2 09:15', status: 'completed', method: '银行卡' },
-  { id: '3', amount: 100.00, date: '5/28 18:20', status: 'completed', method: '支付宝' },
-  { id: '4', amount: 50.00, date: '5/20 11:00', status: 'processing', method: '银行卡' },
-];
+import { mockEarnings, mockWalletSnapshot, mockWithdrawals } from '../data/mockData';
 
 const typeMap: Record<string, { label: string; color: string }> = {
-  storage: { label: '存储收益', color: '#3b82f6' },
-  bandwidth: { label: '带宽收益', color: '#10b981' },
-  compute: { label: '算力收益', color: '#f59e0b' },
+  storage: { label: '存储收入', color: '#3b82f6' },
+  bandwidth: { label: '带宽收入', color: '#10b981' },
+  compute: { label: '算力收入', color: '#f59e0b' },
 };
 
 const withdrawStatusMap: Record<string, { label: string; color: string; bg: string }> = {
   completed: { label: '已完成', color: '#10b981', bg: '#d1fae5' },
-  processing: { label: '处理中', color: '#f59e0b', bg: '#fef3c7' },
+  processing: { label: '审核中', color: '#f59e0b', bg: '#fef3c7' },
   failed: { label: '失败', color: '#ef4444', bg: '#fee2e2' },
+};
+const maskAlipayAccount = (account: string) => {
+  if (account.includes('@')) {
+    const [name, domain] = account.split('@');
+    return `${name.slice(0, 2)}***@${domain}`;
+  }
+  return account.replace(/^(\d{3})\d{4}(\d+)/, '$1****$2');
 };
 
 export default function WalletPage() {
-  const [balance, setBalance] = useState(1245.60);
-  const [gnsBalance] = useState(0);
+  const [balance, setBalance] = useState(mockWalletSnapshot.balance);
+  const [gnsBalance] = useState(mockWalletSnapshot.gnsBalance);
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [showDetail, setShowDetail] = useState(false);
@@ -64,7 +41,7 @@ export default function WalletPage() {
           <div className="flex items-center justify-between mb-4">
             <span className="text-sm text-blue-100">我的余额</span>
             <button onClick={() => setShowDetail(true)} className="text-sm text-blue-100 flex items-center gap-1 hover:text-white">
-              收益明细
+              收入明细
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
@@ -104,8 +81,8 @@ export default function WalletPage() {
       <div className="px-4 mb-4">
         <div className="grid grid-cols-3 gap-2">
           {[
-            { label: '本周收益', value: '¥156.80', color: '#2563eb' },
-            { label: '本月收益', value: '¥328.50', color: '#10b981' },
+            { label: '本周收入', value: `¥${mockEarnings.slice(0, 3).reduce((sum, item) => sum + item.amount, 0).toFixed(2)}`, color: '#2563eb' },
+            { label: '本月收入', value: `¥${totalEarnings.toFixed(2)}`, color: '#10b981' },
             { label: '累计提现', value: `¥${totalWithdrawn.toFixed(2)}`, color: '#f59e0b' },
           ].map((s) => (
             <div key={s.label} className="bg-white rounded-xl p-3 text-center shadow-sm border border-gray-100">
@@ -118,7 +95,7 @@ export default function WalletPage() {
 
       {/* Recent Earnings */}
       <div className="px-4 pb-6">
-        <h2 className="text-sm font-bold text-gray-900 mb-3">最近收益</h2>
+        <h2 className="text-sm font-bold text-gray-900 mb-3">最近收入</h2>
         <div className="space-y-2">
           {mockEarnings.map((e) => {
             const t = typeMap[e.type];
@@ -248,9 +225,12 @@ export default function WalletPage() {
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium" style={{ color: st.color, backgroundColor: st.bg }}>{st.label}</span>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-gray-400">
-                      <span>{w.method}</span>
-                      <span>{w.date}</span>
+                    <div className="flex items-end justify-between gap-3 text-[11px] text-gray-400">
+                      <div className="min-w-0">
+                        <p className="truncate">{w.method} · {w.accountName}</p>
+                        <p className="mt-0.5 truncate">{maskAlipayAccount(w.accountNo)}</p>
+                      </div>
+                      <span className="shrink-0">{w.date}</span>
                     </div>
                   </div>
                 );
@@ -268,7 +248,7 @@ export default function WalletPage() {
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowDetail(false)} />
           <div className="relative w-full bg-white rounded-t-3xl p-5 sheet-slide-up max-h-[80%] overflow-y-auto">
             <div className="flex justify-center mb-4"><div className="w-10 h-1 bg-gray-300 rounded-full" /></div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">收益明细</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">收入明细</h3>
             <div className="space-y-3">
               {mockEarnings.map((e) => {
                 const t = typeMap[e.type];

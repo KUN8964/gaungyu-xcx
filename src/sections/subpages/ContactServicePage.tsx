@@ -1,4 +1,8 @@
+import { mockCustomerService, mockHelpFaqs } from '../../data/mockData';
+
 export default function ContactServicePage({ onClose }: { onClose: () => void }) {
+  const quickFaqs = mockHelpFaqs.slice(0, 3);
+
   return (
     <div className="absolute inset-0 z-[100] bg-white flex flex-col slide-in-left">
       <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-gray-100">
@@ -15,8 +19,8 @@ export default function ContactServicePage({ onClose }: { onClose: () => void })
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-800">在线客服</p>
-            <p className="text-xs text-gray-400 mt-0.5">7x24 小时在线，快速响应</p>
+            <p className="text-sm font-semibold text-gray-800">{mockCustomerService.onlineTitle}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{mockCustomerService.onlineDesc}</p>
           </div>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
@@ -28,7 +32,7 @@ export default function ContactServicePage({ onClose }: { onClose: () => void })
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-gray-800">客服电话</p>
-            <p className="text-xs text-blue-600 mt-0.5">400-888-6666</p>
+            <p className="text-xs text-blue-600 mt-0.5">{mockCustomerService.phone}</p>
           </div>
         </div>
 
@@ -39,7 +43,7 @@ export default function ContactServicePage({ onClose }: { onClose: () => void })
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-gray-800">客服邮箱</p>
-            <p className="text-xs text-blue-600 mt-0.5">support@guangyu.com</p>
+            <p className="text-xs text-blue-600 mt-0.5">{mockCustomerService.email}</p>
           </div>
         </div>
 
@@ -50,16 +54,16 @@ export default function ContactServicePage({ onClose }: { onClose: () => void })
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-gray-800">工作时间</p>
-            <p className="text-xs text-gray-400 mt-0.5">周一至周日 9:00-21:00</p>
+            <p className="text-xs text-gray-400 mt-0.5">{mockCustomerService.serviceHours}</p>
           </div>
         </div>
 
         {/* FAQ Quick Link */}
         <div className="mt-4 bg-gray-50 rounded-xl p-4">
           <p className="text-xs text-gray-500 mb-2">常见问题</p>
-          {['如何添加设备？', '收益什么时候到账？', '如何提现到支付宝？'].map(q => (
-            <div key={q} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
-              <span className="text-xs text-gray-600">{q}</span>
+          {quickFaqs.map(faq => (
+            <div key={faq.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+              <span className="text-xs text-gray-600">{faq.question}</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </div>
           ))}

@@ -58,6 +58,16 @@ export interface PointPackage {
   color: string;
 }
 
+export interface UpgradePlan {
+  id: string;
+  name: string;
+  price: string;
+  points: string;
+  desc: string;
+  color: string;
+  recommended?: boolean;
+}
+
 export interface Banner {
   id: string;
   title: string;
@@ -65,4 +75,136 @@ export interface Banner {
   buttonText: string;
   bgColor: string;
   icon: string;
+}
+
+export interface CurrentUser {
+  id: string;
+  nickname: string;
+  maskedPhone: string;
+  avatarUrl?: string;
+  realNameStatus: 'unverified' | 'pending' | 'verified' | 'failed';
+  unreadNotificationCount: number;
+}
+
+export interface AppConfig {
+  appName: string;
+  version: string;
+  statusBarTime: string;
+  inviteRewardPoints: number;
+}
+
+export interface EarningRecord {
+  id: string;
+  type: 'storage' | 'bandwidth' | 'compute';
+  amount: number;
+  date: string;
+  status: 'completed' | 'pending';
+}
+
+export interface WithdrawRecord {
+  id: string;
+  amount: number;
+  date: string;
+  status: 'completed' | 'processing' | 'failed';
+  method: '支付宝';
+  accountName: string;
+  accountNo: string;
+}
+
+export interface Device {
+  id: string;
+  serial: string;
+  buyer: string;
+  maintainer: string;
+  maintainerContact: string;
+  address: string;
+  totalSpace: string;
+  freeSpace: string;
+  onlineDays: number;
+  status: 'online' | 'offline' | 'maintenance';
+  model: string;
+  firmware: string;
+  lastSeen: string;
+}
+
+export interface NetworkStats {
+  label: string;
+  value: string;
+}
+
+export interface WalletSnapshot {
+  balance: number;
+  gnsBalance: number;
+  yesterdayIncome: number;
+  weeklyGrowthLabel: string;
+  settlementHint: string;
+}
+
+export interface InviteConfig {
+  inviteCode: string;
+  shareLink: string;
+  rewardPoints: number;
+  activationRule: string;
+}
+
+export interface InviteRecord {
+  id: string;
+  name: string;
+  phone: string;
+  date: string;
+  status: 'registered' | 'pending';
+  reward: number;
+}
+
+export interface LotteryConfig {
+  dailyLimit: number;
+  refreshTime: string;
+  maxPrize: number;
+  defaultPrize: number;
+  rules: string[];
+}
+
+export interface LotteryRecord {
+  id: string;
+  date: string;
+  prize: number;
+  source: string;
+}
+
+export interface SystemNotification {
+  id: string;
+  type: 'system' | 'income' | 'node' | 'task';
+  title: string;
+  content: string;
+  time: string;
+  read: boolean;
+}
+
+export interface HelpFaq {
+  id: string;
+  question: string;
+  answer: string;
+  category: 'device' | 'income' | 'wallet' | 'points' | 'agent' | 'account';
+}
+
+export interface LegalDocumentSection {
+  id: string;
+  title: string;
+  content: string;
+}
+
+export interface LegalDocument {
+  id: string;
+  title: string;
+  lastUpdated: string;
+  companyName: string;
+  sections: LegalDocumentSection[];
+}
+
+export interface CustomerServiceConfig {
+  onlineTitle: string;
+  onlineDesc: string;
+  phone: string;
+  email: string;
+  serviceHours: string;
 }

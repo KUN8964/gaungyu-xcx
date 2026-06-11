@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Icons, SkillIcon } from '../components/Icons';
 import type { Message, Task, Skill, Banner, PointPackage } from '../types';
+import { mockUpgradePlans } from '../data/mockData';
 import PointsDetailPage from './subpages/PointsDetailPage';
 import ShareDetailPage from './subpages/ShareDetailPage';
 import DailyLotteryPage from './subpages/DailyLotteryPage';
@@ -400,13 +401,8 @@ export default function UnifiedWorkspace({
             <div className="flex justify-center mb-4"><div className="w-10 h-1 bg-gray-300 rounded-full" /></div>
             <h3 className="text-lg font-semibold text-gray-800 mb-4">选择套餐</h3>
             <div className="space-y-3 mb-6">
-              {[
-                { name: '基础体验包', price: '¥9.9', points: '500 积分', desc: '适合轻度用户', color: '#10b981' },
-                { name: '专业版', price: '¥49', points: '3,000 积分', desc: '适合专业用户', color: '#3b82f6', recommended: true },
-                { name: '活动赠送包', price: '¥99', points: '8,750 积分', desc: '超值优惠', color: '#f59e0b' },
-                { name: '加量包', price: '¥199', points: '20,000 积分', desc: '团队使用', color: '#8b5cf6' },
-              ].map((plan) => (
-                <button key={plan.name} onClick={() => setShowUpgrade(false)} className="w-full p-4 rounded-2xl border-2 border-gray-100 hover:border-emerald-500 transition-all text-left relative card-press">
+              {mockUpgradePlans.map((plan) => (
+                <button key={plan.id} onClick={() => setShowUpgrade(false)} className="w-full p-4 rounded-2xl border-2 border-gray-100 hover:border-emerald-500 transition-all text-left relative card-press">
                   {plan.recommended && <span className="absolute -top-2 right-4 px-2 py-0.5 bg-emerald-500 text-white text-[10px] font-medium rounded-full">推荐</span>}
                   <div className="flex items-center justify-between mb-1"><span className="text-sm font-semibold text-gray-800">{plan.name}</span><span className="text-lg font-bold" style={{ color: plan.color }}>{plan.price}</span></div>
                   <p className="text-xs text-gray-500">{plan.desc}</p>

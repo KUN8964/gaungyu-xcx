@@ -1,62 +1,11 @@
 import React, { useState } from 'react';
-
-interface SystemNotif {
-  id: string;
-  type: 'system' | 'earning' | 'node' | 'task';
-  title: string;
-  content: string;
-  time: string;
-  read: boolean;
-}
-
-const mockNotifs: SystemNotif[] = [
-  {
-    id: '1', type: 'earning', title: '昨日收益已到账',
-    content: '您的节点昨日产生收益 ¥12.80，已自动存入余额。',
-    time: '今天 08:00', read: false,
-  },
-  {
-    id: '2', type: 'node', title: '节点离线提醒',
-    content: '节点-Shenzhen-01 已离线超过 2 小时，请及时检查。',
-    time: '昨天 22:15', read: false,
-  },
-  {
-    id: '3', type: 'system', title: '系统升级完成',
-    content: '光宇云享 v2.2.0 升级完成，新增分布式节点管理功能。',
-    time: '6/8 10:00', read: false,
-  },
-  {
-    id: '4', type: 'task', title: '定时任务执行成功',
-    content: '「早间隔夜资讯采集推送」已于 08:30 成功执行。',
-    time: '今天 08:30', read: true,
-  },
-  {
-    id: '5', type: 'earning', title: '上周收益结算',
-    content: '上周收益 ¥89.60 已结算，本周继续加油！',
-    time: '6/7 00:00', read: true,
-  },
-  {
-    id: '6', type: 'node', title: '新节点接入成功',
-    content: '节点-Hangzhou-01 已成功接入网络，开始贡献存储。',
-    time: '6/6 14:20', read: true,
-  },
-  {
-    id: '7', type: 'system', title: '账户安全提醒',
-    content: '检测到您的账号在新设备登录，如非本人操作请修改密码。',
-    time: '6/5 18:45', read: true,
-  },
-  {
-    id: '8', type: 'task', title: 'Skill 执行报告',
-    content: '「数据分析」Skill 已完成今日盘面复盘分析。',
-    time: '今天 15:30', read: false,
-  },
-];
-
 import { Icons } from '../components/Icons';
+import { mockSystemNotifications } from '../data/mockData';
+import type { SystemNotification } from '../types';
 
 const typeConfig: Record<string, { icon: React.ReactNode; color: string; bg: string }> = {
   system:  { icon: Icons.Bell(), color: '#6b7280', bg: '#f3f4f6' },
-  earning: { icon: Icons.Banknote(), color: '#f59e0b', bg: '#fef3c7' },
+  income:  { icon: Icons.Banknote(), color: '#f59e0b', bg: '#fef3c7' },
   node:    { icon: Icons.Computer(), color: '#3b82f6', bg: '#dbeafe' },
   task:    { icon: Icons.CheckCircle(), color: '#10b981', bg: '#d1fae5' },
 };
@@ -66,7 +15,7 @@ interface Props {
 }
 
 export default function SystemNotifications({ onClose }: Props) {
-  const [notifs, setNotifs] = useState<SystemNotif[]>(mockNotifs);
+  const [notifs, setNotifs] = useState<SystemNotification[]>(mockSystemNotifications);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
